@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Sushi & Go">
+<meta name="theme-color" content="#f4f3f0" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e0e0f" media="(prefers-color-scheme: dark)">
+<title>Sushi & Go · Tablero</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="../app.css?v=1">
+</head>
+<body>
+<div id="pair" class="pair hidden">
+  <img src="logo.png" alt="Sushi & Go">
+  <h1>Vincula este celular</h1>
+  <p>Escribe el código de 6 números que te dio Claude desde tu sistema.</p>
+  <input id="pairCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="••••••">
+  <button class="btn" id="pairBtn">Vincular</button>
+  <div class="err" id="pairErr"></div>
+</div>
+<div id="app" class="hidden">
+  <header class="top"><img src="logo.png" alt="Sushi & Go"><div class="stamp"><div id="stamp"></div><button id="refresh">↻ Actualizar</button></div></header>
+  <main>
+    <section class="screen" id="s-inicio"></section>
+    <section class="screen hidden" id="s-stock"></section>
+  </main>
+  <nav class="tabs">
+    <button data-t="inicio" class="on"><span>🏠</span>Inicio</button>
+    <button data-t="stock"><span>📦</span>Stock</button>
+  </nav>
+</div>
+<script>window.NEG = 'sushi';</script>
+<script src="../config.js?v=1"></script>
+<script src="../app.js?v=1"></script>
+</body>
+</html>
