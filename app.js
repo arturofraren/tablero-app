@@ -114,7 +114,8 @@
 
   function abrir(html) {
     var h = html.replace('<head>', '<head>' + EXTRA + '<script>' + PUENTE + '<\/script>');
-    [].forEach.call(document.querySelectorAll('link[rel=stylesheet],style'), function (x) { x.parentNode.removeChild(x); });   // los estilos de la pantalla de vincular no deben tocar el tablero
+    [].forEach.call(document.querySelectorAll('link[rel=stylesheet],style'), function (x) { x.parentNode.removeChild(x); });
+    ['cargando', 'pair'].forEach(function (i) { var x = document.getElementById(i); if (x) x.parentNode.removeChild(x); });   // los estilos de la pantalla de vincular no deben tocar el tablero
     document.open(); document.write(h); document.close();
   }
 
