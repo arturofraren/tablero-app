@@ -19,10 +19,6 @@ body {
 }
 .hidden { display: none !important; }
 
-header.top {
-  position: sticky; top: 0; z-index: 5; background: var(--bg);
-  padding: 12px 18px 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
-}
 header.top img { height: 30px; }
 body.sushi header.top img { filter: grayscale(1) brightness(.15); }
 @media (prefers-color-scheme: dark) {
@@ -64,14 +60,6 @@ main { padding: 0 14px; }
 input.search { width: 100%; padding: 12px 14px; font-size: 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); color: var(--ink); margin-bottom: 10px; }
 .empty { color: var(--muted); font-size: 14px; }
 
-nav.tabs {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  display: flex; background: color-mix(in srgb, var(--card) 88%, transparent); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
-  border-top: 1px solid var(--line); padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-}
-nav.tabs button { all: unset; flex: 1; text-align: center; font-size: 11px; color: var(--muted); padding: 4px 0; cursor: pointer; }
-nav.tabs button span { display: block; font-size: 22px; line-height: 1.2; }
-nav.tabs button.on { color: var(--brand); font-weight: 700; }
 
 /* Vincular */
 .pair { max-width: 380px; margin: 12vh auto 0; padding: 0 22px; text-align: center; }
