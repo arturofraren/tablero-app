@@ -25,7 +25,10 @@ header.top {
 }
 header.top img { height: 30px; }
 body.sushi header.top img { filter: grayscale(1) brightness(.15); }
-@media (prefers-color-scheme: dark) { body header.top img { filter: invert(1) grayscale(1) brightness(1.6); } body.daruma header.top img { filter: none; background: #fff; border-radius: 6px; padding: 2px 4px; } }
+@media (prefers-color-scheme: dark) {
+  body.sushi header.top img, body.sushi .pair img { filter: invert(1); }
+  body.daruma header.top img, body.daruma .pair img { background: #fff; border-radius: 8px; padding: 4px 8px; }
+}
 .stamp { font-size: 12px; color: var(--muted); text-align: right; }
 .stamp button { all: unset; cursor: pointer; color: var(--brand); font-weight: 600; font-size: 13px; }
 
