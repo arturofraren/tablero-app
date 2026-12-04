@@ -79,11 +79,13 @@
       btn.addEventListener('click', abrirNotif);
     });
     function permiso() { try { return (window.Notification && Notification.permission) || 'default'; } catch (e) { return 'default'; } }
+    function conOS(fn) { return new Promise(function (ok, mal) { window.OneSignalDeferred.push(function (OS) { try { Promise.resolve(fn(OS)).then(ok, mal); } catch (e) { mal(e); } }); setTimeout(function () { mal(new Error('OneSignal no cargó. Revisa tu internet y vuelve a abrir la app.')); }, 15000); }); }
+    function suscrito() { try { return !!(window.OneSignal && OneSignal.User && OneSignal.User.PushSubscription && OneSignal.User.PushSubscription.optedIn && OneSignal.User.PushSubscription.token); } catch (e) { return false; } }
     function abrirNotif() {
       var caja = document.getElementById('ntCaja'); document.getElementById('ntPanel').classList.add('on');
       caja.innerHTML = '<h3>🔔 Notificaciones</h3><p class="s">Cargando…</p>';
       window.__appApi('notif').then(function (d) {
-        var p = permiso(), activas = p === 'granted';
+        var p = permiso(), activas = p === 'granted' && suscrito();
         var h = '<h3>🔔 Notificaciones</h3><p class="s">' + (activas ? 'Este celular recibe los avisos que dejes prendidos.' : 'Primero activa las notificaciones en este celular.') +
           (d.listo ? '' : '<br><b>Falta guardar la clave de OneSignal en el sistema.</b>') + '</p>';
         if (!activas) h += '<button class="b" id="ntAct">Activar notificaciones</button>' + (p === 'denied' ? '<p class="s">Están bloqueadas: ve a Configuración del iPhone → Notificaciones → esta app y permítelas.</p>' : '');
@@ -95,9 +97,13 @@
         var act = document.getElementById('ntAct');
         if (act) act.onclick = function () {
           msg('Pidiendo permiso…');
-          (window.OneSignal && OneSignal.Notifications ? OneSignal.Notifications.requestPermission() : Notification.requestPermission())
-            .then(function () { return window.OneSignal ? OneSignal.login('dueno-' + NEG) : null; })
-            .then(function () { abrirNotif(); }).catch(function (e) { msg('No se pudo: ' + e.message); });
+          conOS(function (OS) {
+            return OS.Notifications.requestPermission()
+              .then(function () { return OS.User.PushSubscription.optIn(); })
+              .then(function () { return OS.login('dueno-' + NEG); })
+              .then(function () { return new Promise(function (r) { setTimeout(r, 2500); }); });
+          }).then(function () { msg(suscrito() ? '¡Listo! Ya está suscrito.' : 'Permiso dado; terminando de suscribir…'); setTimeout(abrirNotif, 1500); })
+            .catch(function (e) { msg('No se pudo: ' + e.message); });
         };
         document.getElementById('ntGuardar').onclick = function () {
           var pr = { gastoMin: Number((document.getElementById('ntMin') || {}).value) || 2000 };
@@ -105,7 +111,7 @@
           msg('Guardando…'); window.__appApi('notifGuardar', { prefs: pr }).then(function () { msg('Listo, guardado.'); }).catch(function (e) { msg('Error: ' + e.message); });
         };
         var pb = document.getElementById('ntPrueba');
-        if (pb) pb.onclick = function () { msg('Enviando…'); window.__appApi('notifPrueba').then(function () { msg('Enviado. Debe llegarte en unos segundos.'); }).catch(function (e) { msg('Error: ' + e.message); }); };
+        if (pb) pb.onclick = function () { msg('Enviando…'); window.__appApi('notifPrueba').then(function (r) { msg(r); }).catch(function (e) { msg('Error: ' + e.message); }); };
       }).catch(function (e) { caja.innerHTML = '<h3>🔔 Notificaciones</h3><p class="s">No se pudo cargar: ' + e.message + '</p><button class="b g" onclick="document.getElementById(\'ntPanel\').classList.remove(\'on\')">Cerrar</button>'; });
     }
   } + ')(' + JSON.stringify(API) + ',' + JSON.stringify(NEG) + ',' + JSON.stringify(tok()) + ');';
