@@ -51,6 +51,63 @@
       } });
     }
     window.google = { script: { run: corredor(null, null, undefined), host: { close: function () {} }, url: { getLocation: function (cb) { cb({ parameter: {}, parameters: {}, hash: '' }); } } } };
+    window.__appApi = function (accion, extra) {
+      return fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ app: 1, accion: accion, neg: NEG, token: TOK }, extra || {})) })
+        .then(function (r) { return r.json(); }).then(function (r) { if (!r.ok) throw new Error(r.error || 'Error'); return r.d; });
+    };
+    // ── Notificaciones (OneSignal): mismo service worker de la app, una "persona" por negocio
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalDeferred.push(function (OneSignal) {
+      return OneSignal.init({ appId: '51757a8c-20cc-4022-aaa8-d7e174dc5417', serviceWorkerPath: 'tablero-app/' + NEG + '/sw.js',
+        serviceWorkerParam: { scope: '/tablero-app/' + NEG + '/' }, promptOptions: { slidedown: { prompts: [] } } })
+        .then(function () { return OneSignal.login('dueno-' + NEG); }).catch(function (e) { console.warn('OneSignal', e); });
+    });
+    document.addEventListener('DOMContentLoaded', function () {
+      var s = document.createElement('script'); s.src = 'https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js'; s.defer = true; document.head.appendChild(s);
+      var css = document.createElement('style');
+      css.textContent = '#ntBtn{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:9999;width:52px;height:52px;border-radius:50%;border:0;background:#141414;color:#fff;font-size:24px;box-shadow:0 4px 14px rgba(0,0,0,.25)}' +
+        '#ntPanel{position:fixed;inset:0;z-index:10000;background:rgba(0,0,0,.45);display:none;align-items:flex-end}#ntPanel.on{display:flex}' +
+        '#ntCaja{background:#fff;color:#141414;width:100%;max-height:85vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));font:15px -apple-system,system-ui,sans-serif}' +
+        '@media (prefers-color-scheme:dark){#ntCaja{background:#1a1a1c;color:#f3f2ef}}#ntCaja h3{margin:0 0 4px;font-size:19px}#ntCaja .s{color:#888;font-size:13px;margin:0 0 12px}' +
+        '#ntCaja label{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-top:1px solid rgba(128,128,128,.25)}#ntCaja input[type=checkbox]{width:22px;height:22px}' +
+        '#ntCaja button.b{width:100%;padding:13px;border:0;border-radius:12px;font-size:16px;font-weight:700;margin-top:10px;background:#e94320;color:#fff}#ntCaja button.g{background:rgba(128,128,128,.2);color:inherit}';
+      document.head.appendChild(css);
+      var btn = document.createElement('button'); btn.id = 'ntBtn'; btn.textContent = '🔔'; btn.setAttribute('aria-label', 'Notificaciones');
+      var pan = document.createElement('div'); pan.id = 'ntPanel'; pan.innerHTML = '<div id="ntCaja"></div>';
+      document.body.appendChild(btn); document.body.appendChild(pan);
+      pan.addEventListener('click', function (e) { if (e.target === pan) pan.classList.remove('on'); });
+      btn.addEventListener('click', abrirNotif);
+    });
+    function permiso() { try { return (window.Notification && Notification.permission) || 'default'; } catch (e) { return 'default'; } }
+    function abrirNotif() {
+      var caja = document.getElementById('ntCaja'); document.getElementById('ntPanel').classList.add('on');
+      caja.innerHTML = '<h3>🔔 Notificaciones</h3><p class="s">Cargando…</p>';
+      window.__appApi('notif').then(function (d) {
+        var p = permiso(), activas = p === 'granted';
+        var h = '<h3>🔔 Notificaciones</h3><p class="s">' + (activas ? 'Este celular recibe los avisos que dejes prendidos.' : 'Primero activa las notificaciones en este celular.') +
+          (d.listo ? '' : '<br><b>Falta guardar la clave de OneSignal en el sistema.</b>') + '</p>';
+        if (!activas) h += '<button class="b" id="ntAct">Activar notificaciones</button>' + (p === 'denied' ? '<p class="s">Están bloqueadas: ve a Configuración del iPhone → Notificaciones → esta app y permítelas.</p>' : '');
+        Object.keys(d.tipos).forEach(function (k) { h += '<label><span>' + d.tipos[k] + (k === 'gasto' ? ' (desde $<input id="ntMin" type="number" inputmode="numeric" value="' + d.prefs.gastoMin + '" style="width:80px">)' : '') + '</span><input type="checkbox" data-k="' + k + '"' + (d.prefs[k] ? ' checked' : '') + '></label>'; });
+        h += '<button class="b" id="ntGuardar">Guardar</button>' + (activas ? '<button class="b g" id="ntPrueba">Mandar aviso de prueba</button>' : '') + '<button class="b g" id="ntCerrar">Cerrar</button><p class="s" id="ntMsg"></p>';
+        caja.innerHTML = h;
+        var msg = function (t) { document.getElementById('ntMsg').textContent = t; };
+        document.getElementById('ntCerrar').onclick = function () { document.getElementById('ntPanel').classList.remove('on'); };
+        var act = document.getElementById('ntAct');
+        if (act) act.onclick = function () {
+          msg('Pidiendo permiso…');
+          (window.OneSignal && OneSignal.Notifications ? OneSignal.Notifications.requestPermission() : Notification.requestPermission())
+            .then(function () { return window.OneSignal ? OneSignal.login('dueno-' + NEG) : null; })
+            .then(function () { abrirNotif(); }).catch(function (e) { msg('No se pudo: ' + e.message); });
+        };
+        document.getElementById('ntGuardar').onclick = function () {
+          var pr = { gastoMin: Number((document.getElementById('ntMin') || {}).value) || 2000 };
+          [].forEach.call(caja.querySelectorAll('input[data-k]'), function (c) { pr[c.getAttribute('data-k')] = c.checked; });
+          msg('Guardando…'); window.__appApi('notifGuardar', { prefs: pr }).then(function () { msg('Listo, guardado.'); }).catch(function (e) { msg('Error: ' + e.message); });
+        };
+        var pb = document.getElementById('ntPrueba');
+        if (pb) pb.onclick = function () { msg('Enviando…'); window.__appApi('notifPrueba').then(function () { msg('Enviado. Debe llegarte en unos segundos.'); }).catch(function (e) { msg('Error: ' + e.message); }); };
+      }).catch(function (e) { caja.innerHTML = '<h3>🔔 Notificaciones</h3><p class="s">No se pudo cargar: ' + e.message + '</p><button class="b g" onclick="document.getElementById(\'ntPanel\').classList.remove(\'on\')">Cerrar</button>'; });
+    }
   } + ')(' + JSON.stringify(API) + ',' + JSON.stringify(NEG) + ',' + JSON.stringify(tok()) + ');';
   var EXTRA = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
     '<style>body{padding-top:env(safe-area-inset-top)!important;padding-bottom:env(safe-area-inset-bottom)!important}</style>';
