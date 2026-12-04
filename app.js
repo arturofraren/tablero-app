@@ -88,9 +88,11 @@
         var p = permiso(), activas = p === 'granted' && suscrito();
         var h = '<h3>🔔 Notificaciones</h3><p class="s">' + (activas ? 'Este celular recibe los avisos que dejes prendidos.' : 'Primero activa las notificaciones en este celular.') +
           (d.listo ? '' : '<br><b>Falta guardar la clave de OneSignal en el sistema.</b>') + '</p>';
-        if (!activas) h += '<button class="b" id="ntAct">Activar notificaciones</button>' + (p === 'denied' ? '<p class="s">Están bloqueadas: ve a Configuración del iPhone → Notificaciones → esta app y permítelas.</p>' : '');
+        var ps = {}; try { ps = OneSignal.User.PushSubscription; } catch (e) {}
+        h += '<p class="s">Estado: permiso=' + p + ' · suscrito=' + (ps.optedIn ? 'sí' : 'no') + ' · token=' + (ps.token ? 'sí' : 'no') + '</p>';
+        h += '<button class="b' + (activas ? ' g' : '') + '" id="ntAct">' + (activas ? 'Reactivar notificaciones' : 'Activar notificaciones') + '</button>' + (p === 'denied' ? '<p class="s">Están bloqueadas: ve a Configuración del iPhone → Notificaciones → esta app y permítelas.</p>' : '');
         Object.keys(d.tipos).forEach(function (k) { h += '<label><span>' + d.tipos[k] + (k === 'gasto' ? ' (desde $<input id="ntMin" type="number" inputmode="numeric" value="' + d.prefs.gastoMin + '" style="width:80px">)' : '') + '</span><input type="checkbox" data-k="' + k + '"' + (d.prefs[k] ? ' checked' : '') + '></label>'; });
-        h += '<button class="b" id="ntGuardar">Guardar</button>' + (activas ? '<button class="b g" id="ntPrueba">Mandar aviso de prueba</button>' : '') + '<button class="b g" id="ntCerrar">Cerrar</button><p class="s" id="ntMsg"></p>';
+        h += '<button class="b" id="ntGuardar">Guardar</button>' + '<button class="b g" id="ntPrueba">Mandar aviso de prueba</button>' + '<button class="b g" id="ntCerrar">Cerrar</button><p class="s" id="ntMsg"></p>';
         caja.innerHTML = h;
         var msg = function (t) { document.getElementById('ntMsg').textContent = t; };
         document.getElementById('ntCerrar').onclick = function () { document.getElementById('ntPanel').classList.remove('on'); };
