@@ -14,7 +14,7 @@
 <link rel="apple-touch-icon" sizes="180x180" href="https://arturofraren.github.io/tablero-app/sushi/apple-touch-icon.png?v=3">
 <link rel="apple-touch-icon-precomposed" href="https://arturofraren.github.io/tablero-app/sushi/apple-touch-icon.png?v=3">
 <link rel="icon" href="icon-192.png">
-<link rel="stylesheet" href="../app.css?v=1">
+<link rel="stylesheet" href="../app.css?v=4">
 </head>
 <body>
 <div id="pair" class="pair hidden">
@@ -25,19 +25,9 @@
   <button class="btn" id="pairBtn">Vincular</button>
   <div class="err" id="pairErr"></div>
 </div>
-<div id="app" class="hidden">
-  <header class="top"><img src="logo.png" alt="Sushi & Go"><div class="stamp"><div id="stamp"></div><button id="refresh">↻ Actualizar</button></div></header>
-  <main>
-    <section class="screen" id="s-inicio"></section>
-    <section class="screen hidden" id="s-stock"></section>
-  </main>
-  <nav class="tabs">
-    <button data-t="inicio" class="on"><span>🏠</span>Inicio</button>
-    <button data-t="stock"><span>📦</span>Stock</button>
-  </nav>
-</div>
+<div id="cargando" class="spin">Abriendo tablero…</div>
 <script>window.NEG = 'sushi';</script>
-<script src="../config.js?v=1"></script>
-<script src="../app.js?v=1"></script>
+<script src="../config.js?v=4"></script>
+<script src="../app.js?v=4"></script>
 </body>
 </html>
