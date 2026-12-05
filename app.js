@@ -127,7 +127,11 @@
       }).catch(function (e) { caja.innerHTML = '<h3>🔔 Notificaciones</h3><p class="s">No se pudo cargar: ' + e.message + '</p><button class="b g" onclick="document.getElementById(\'ntPanel\').classList.remove(\'on\')">Cerrar</button>'; });
     }
   } + ')(' + JSON.stringify(API) + ',' + JSON.stringify(NEG) + ',' + JSON.stringify(tok()) + ');';
+  var BASE = 'https://arturofraren.github.io/tablero-app/' + NEG + '/';
   var EXTRA = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
+    '<link rel="manifest" href="' + BASE + 'manifest.json">' +
+    '<link rel="apple-touch-icon" sizes="180x180" href="' + BASE + 'apple-touch-icon.png?v=7">' +
+    '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="' + (NEG === 'daruma' ? 'Daruma' : 'Sushi & Go') + '">' +
     '<style>body{padding-top:env(safe-area-inset-top)!important;padding-bottom:env(safe-area-inset-bottom)!important}</style>';
 
   function abrir(html) {
