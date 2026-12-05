@@ -130,7 +130,7 @@
   var BASE = 'https://arturofraren.github.io/tablero-app/' + NEG + '/';
   var EXTRA = '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">' +
     '<link rel="manifest" href="' + BASE + 'manifest.json">' +
-    '<link rel="apple-touch-icon" sizes="180x180" href="' + BASE + 'apple-touch-icon.png?v=7">' +
+    '<link rel="apple-touch-icon" sizes="180x180" href="' + BASE + 'apple-touch-icon.png?v=8">' +
     '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="' + (NEG === 'daruma' ? 'Daruma' : 'Sushi & Go') + '">' +
     '<style>body{padding-top:env(safe-area-inset-top)!important;padding-bottom:env(safe-area-inset-bottom)!important}</style>';
 
